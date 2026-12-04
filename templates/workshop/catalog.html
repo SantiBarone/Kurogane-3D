@@ -1,0 +1,49 @@
+{% extends "workshop/base.html" %}
+{% load money %}
+{% block title %}Catálogo | Kurogane 3D{% endblock %}
+{% block content %}
+  <section class="section-shell page-section">
+    <div class="section-heading reveal">
+      <div>
+        <span class="eyebrow">Piezas listas para fabricar</span>
+        <h1 class="page-title">Catálogo</h1>
+      </div>
+    </div>
+    <form method="get" class="catalog-filters glass-panel">
+      <label class="field"><span>Buscar</span><input type="search" name="q" value="{{ search_query }}" placeholder="Producto, material o uso"></label>
+      <label class="field"><span>Categoría</span><select name="category"><option value="">Todas</option>{% for value, label in categories %}<option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      <label class="field"><span>Material</span><select name="material"><option value="">Todos</option>{% for material in materials %}<option value="{{ material }}" {% if selected_material == material %}selected{% endif %}>{{ material }}</option>{% endfor %}</select></label>
+      <label class="field"><span>Ordenar</span><select name="sort"><option value="featured" {% if sort_mode == "featured" %}selected{% endif %}>Destacados</option><option value="newest" {% if sort_mode == "newest" %}selected{% endif %}>Más recientes</option><option value="price_asc" {% if sort_mode == "price_asc" %}selected{% endif %}>Menor precio</option><option value="price_desc" {% if sort_mode == "price_desc" %}selected{% endif %}>Mayor precio</option></select></label>
+      <button class="button button-primary button-compact" type="submit">Filtrar</button>
+    </form>
+    <div class="catalog-grid">
+      {% for product in products %}
+        <article class="product-card glass-panel reveal">
+          <div class="product-art">
+            {% if product.image_url %}
+              <img src="{{ product.image_url }}" alt="{{ product.title }}" loading="lazy">
+            {% else %}
+              <span class="product-art-mark">K<span>3D</span></span>
+            {% endif %}
+            {% if product.badge %}<span class="product-badge">{{ product.badge }}</span>{% endif %}
+            <span class="material-badge">{{ product.material }}</span>
+          </div>
+          <div class="product-info">
+            <p class="product-category">{{ product.category }} · {{ product.availability }}</p>
+            <h2>{{ product.title }}</h2>
+            <p class="product-description">{{ product.description }}</p>
+            <div class="catalog-price">{{ product.price|currency }}</div>
+            <p class="product-colors">Colores: {{ product.colors|join:", "|default:"A consultar" }}</p>
+            <form method="post" action="{% url 'add_to_cart' product.pk %}" class="catalog-add-form">
+              {% csrf_token %}
+              <label class="field"><span>Color</span><select name="color">{% for color in product.colors %}<option value="{{ color }}">{{ color }}</option>{% empty %}<option value="Estándar">Estándar</option>{% endfor %}</select></label>
+              <button class="button button-primary" type="submit">Agregar al carrito</button>
+            </form>
+          </div>
+        </article>
+      {% empty %}
+        <p class="empty-state">Todavía no hay productos publicados.</p>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

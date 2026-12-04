@@ -1,0 +1,21 @@
+{% extends "workshop/dashboard_base.html" %}
+{% load money %}
+{% block title %}Panel privado | Kurogane 3D{% endblock %}
+{% block dashboard_title %}Resumen del taller{% endblock %}
+{% block dashboard_content %}
+  <div class="metric-grid">
+    <article class="metric-card glass-panel reveal"><span>Ingresos registrados</span><strong>{{ revenue|currency }}</strong></article>
+    <article class="metric-card glass-panel reveal"><span>Costos de producción</span><strong>{{ sales_cost|currency }}</strong></article>
+    <article class="metric-card glass-panel reveal"><span>Gastos operativos</span><strong>{{ expenses|currency }}</strong></article>
+    <article class="metric-card metric-highlight glass-panel reveal"><span>Ganancia neta</span><strong>{{ net_profit|currency }}</strong></article>
+    <article class="metric-card glass-panel reveal"><span>Clientes registrados</span><strong>{{ customer_count }}</strong></article>
+    <article class="metric-card glass-panel reveal"><span>Pedidos pagados</span><strong>{{ paid_order_count }}</strong></article>
+  </div>
+  <div class="dashboard-shortcuts">
+    <a class="shortcut-card glass-panel reveal" href="{% url 'quoter' %}"><span class="shortcut-icon">01</span><h2>Cotizador 3D</h2><p>Calculá materiales, tiempo, costos y precio sugerido.</p><span class="text-link">Abrir cotizador →</span></a>
+    <a class="shortcut-card glass-panel reveal" href="{% url 'ledger' %}"><span class="shortcut-icon">02</span><h2>Cuentas</h2><p>Registrá ventas y costos del taller.</p><span class="text-link">Abrir cuentas →</span></a>
+    <a class="shortcut-card glass-panel reveal" href="{% url 'publications' %}"><span class="shortcut-icon">03</span><h2>Publicaciones</h2><p>Administrá productos publicados en el catálogo.</p><span class="text-link">Administrar productos →</span></a>
+    <a class="shortcut-card glass-panel reveal" href="{% url 'analytics' %}"><span class="shortcut-icon">04</span><h2>Analítica</h2><p>Consultá rentabilidad e indicadores del negocio.</p><span class="text-link">Ver analítica →</span></a>
+  </div>
+  <p class="muted dashboard-note">{{ sales_count }} ventas · {{ product_count }} productos · {{ quote_count }} cotizaciones registradas</p>
+{% endblock %}

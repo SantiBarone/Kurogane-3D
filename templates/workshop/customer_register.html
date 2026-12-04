@@ -1,0 +1,22 @@
+{% extends "workshop/base.html" %}
+{% block title %}Crear cuenta | Kurogane 3D{% endblock %}
+{% block content %}
+  <section class="auth-shell section-shell">
+    <form method="post" class="form-card glass-panel reveal">
+      {% csrf_token %}
+      <span class="eyebrow">Cuenta de cliente</span>
+      <h1>Crear cuenta</h1>
+      <p class="muted">Tu cuenta te permite pagar de forma segura y seguir tus compras.</p>
+      {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+        <label class="field">
+          <span>{{ field.label }}</span>
+          {{ field }}
+          {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        </label>
+      {% endfor %}
+      <button class="button button-primary button-wide" type="submit">Crear cuenta</button>
+      <p class="muted">¿Ya tenés cuenta? <a href="{% url 'customer_login' %}">Iniciar sesión</a></p>
+    </form>
+  </section>
+{% endblock %}

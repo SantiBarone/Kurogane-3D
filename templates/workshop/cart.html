@@ -1,0 +1,55 @@
+{% extends "workshop/base.html" %}
+{% load money %}
+{% block title %}Carrito | Kurogane 3D{% endblock %}
+{% block content %}
+  <section class="section-shell page-section">
+    <div class="section-heading">
+      <div><span class="eyebrow">Solicitud de pedido</span><h1 class="page-title">Tu carrito</h1></div>
+    </div>
+
+    {% if items %}
+      <div class="cart-layout">
+        <div class="cart-items">
+          {% for item in items %}
+            <article class="cart-item glass-panel">
+              <div class="product-art cart-art"><span class="product-art-mark">K<span>3D</span></span></div>
+              <div class="cart-item-info">
+                <h2>{{ item.product.title }}</h2>
+                <p class="muted">{{ item.product.material }} · {{ item.color }}</p>
+                <p>{{ item.total|currency }}</p>
+                <div class="cart-actions">
+                  <form method="post" class="quantity-form">{% csrf_token %}
+                    <label class="visually-hidden" for="quantity-{{ item.product.pk }}">Cantidad para {{ item.product.title }}</label>
+                    <input id="quantity-{{ item.product.pk }}" type="number" name="quantity" min="0" max="50" value="{{ item.quantity }}">
+                    <button class="button button-secondary button-compact" type="submit" name="update_quantity" value="{{ item.product.pk }}">Actualizar</button>
+                  </form>
+                  <form method="post">{% csrf_token %}<button class="text-button" type="submit" name="remove_item" value="{{ item.product.pk }}">Quitar</button></form>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+          <form method="post">{% csrf_token %}<button class="text-button" type="submit" name="clear_cart">Vaciar carrito</button></form>
+        </div>
+
+        <form method="post" class="form-card glass-panel">
+          {% csrf_token %}
+          <h2>Confirmar y pagar</h2>
+          {% if not user.is_authenticated %}
+            <p class="muted">Iniciá sesión o creá una cuenta para comprar y consultar tus pedidos.</p>
+          {% endif %}
+          {% if not payment_available %}
+            <p class="field-error">Los pagos en línea todavía no están configurados. Contactá al taller para continuar.</p>
+          {% endif %}
+          {% if order_form.non_field_errors %}<div class="form-errors">{{ order_form.non_field_errors }}</div>{% endif %}
+          {% for field in order_form %}
+            <label class="field"><span>{{ field.label }}</span>{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
+          {% endfor %}
+          <div class="cart-total"><span>Total estimado</span><strong>{{ subtotal|currency }}</strong></div>
+          <button class="button button-primary button-wide" type="submit" name="place_order" {% if not payment_available %}disabled{% endif %}>Continuar al pago</button>
+        </form>
+      </div>
+    {% else %}
+      <div class="empty-state"><p>Tu carrito está vacío.</p><a class="button button-primary" href="{% url 'catalog' %}">Explorar catálogo</a></div>
+    {% endif %}
+  </section>
+{% endblock %}

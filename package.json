@@ -1,0 +1,11 @@
+{
+  "name": "kurogane-3d",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Django application for the Kurogane 3D workshop",
+  "scripts": {
+    "dev": "python manage.py runserver 127.0.0.1:3000",
+    "check": "python manage.py check",
+    "test": "python manage.py test"
+  }
+}

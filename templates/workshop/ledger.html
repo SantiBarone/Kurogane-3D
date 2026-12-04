@@ -1,0 +1,55 @@
+{% extends "workshop/dashboard_base.html" %}
+{% load money %}
+{% block title %}Cuentas | Kurogane 3D{% endblock %}
+{% block dashboard_title %}Ventas y costos{% endblock %}
+{% block dashboard_content %}
+  <div class="content-grid">
+    <form method="post" class="form-card glass-panel">
+      {% csrf_token %}
+      {% if editing_sale %}<input type="hidden" name="sale_id" value="{{ editing_sale.pk }}">{% endif %}
+      <h2>{% if editing_sale %}Editar venta{% else %}Registrar venta{% endif %}</h2>
+      <div class="form-grid">
+        {% for field in sale_form %}
+          <label class="field"><span>{{ field.label }}</span>{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
+        {% endfor %}
+      </div>
+      <div class="button-row"><button class="button button-primary" type="submit" name="sale_submit">{% if editing_sale %}Actualizar venta{% else %}Guardar venta{% endif %}</button>{% if editing_sale %}<a class="button button-secondary" href="{% url 'ledger' %}">Cancelar</a>{% endif %}</div>
+    </form>
+    <form method="post" class="form-card glass-panel">
+      {% csrf_token %}
+      {% if editing_cost %}<input type="hidden" name="cost_id" value="{{ editing_cost.pk }}">{% endif %}
+      <h2>{% if editing_cost %}Editar costo{% else %}Registrar costo{% endif %}</h2>
+      <div class="form-grid">
+        {% for field in cost_form %}
+          <label class="field"><span>{{ field.label }}</span>{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
+        {% endfor %}
+      </div>
+      <div class="button-row"><button class="button button-primary" type="submit" name="cost_submit">{% if editing_cost %}Actualizar costo{% else %}Guardar costo{% endif %}</button>{% if editing_cost %}<a class="button button-secondary" href="{% url 'ledger' %}">Cancelar</a>{% endif %}</div>
+    </form>
+  </div>
+  <form method="get" class="catalog-filters glass-panel">
+    <label class="field"><span>Buscar</span><input type="search" name="q" value="{{ search_query }}" placeholder="Nombre, categoría o notas"></label>
+    <label class="field"><span>Tipo</span><select name="type"><option value="all" {% if filter_type == "all" %}selected{% endif %}>Todos</option><option value="sales" {% if filter_type == "sales" %}selected{% endif %}>Ventas</option><option value="costs" {% if filter_type == "costs" %}selected{% endif %}>Costos</option></select></label>
+    <label class="field"><span>Período</span><select name="period"><option value="all" {% if period == "all" %}selected{% endif %}>Todo</option><option value="month" {% if period == "month" %}selected{% endif %}>Este mes</option><option value="30d" {% if period == "30d" %}selected{% endif %}>Últimos 30 días</option></select></label>
+    <button class="button button-primary button-compact" type="submit">Aplicar</button>
+    <button class="button button-secondary button-compact" type="submit" name="export" value="csv">Exportar CSV</button>
+  </form>
+  <section class="table-card glass-panel">
+    <div class="section-heading"><h2>Ventas recientes</h2></div>
+    <div class="table-scroll"><table>
+      <thead><tr><th>Fecha</th><th>Venta</th><th>Precio</th><th>Costo producción</th><th></th></tr></thead>
+      <tbody>{% for sale in sales %}
+        <tr><td>{{ sale.date|date:"d/m/Y" }}</td><td>{{ sale.name }}</td><td>{{ sale.price|currency }}</td><td>{{ sale.production_cost|currency }}</td><td class="table-actions"><a class="text-link" href="?edit_sale={{ sale.pk }}">Editar</a><form method="post">{% csrf_token %}<button class="text-button" type="submit" name="delete_sale" value="{{ sale.pk }}">Eliminar</button></form></td></tr>
+      {% empty %}<tr><td colspan="5" class="muted">No hay ventas registradas.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  <section class="table-card glass-panel">
+    <div class="section-heading"><h2>Costos recientes</h2></div>
+    <div class="table-scroll"><table>
+      <thead><tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th>Monto</th><th></th></tr></thead>
+      <tbody>{% for cost in costs %}
+        <tr><td>{{ cost.date|date:"d/m/Y" }}</td><td>{{ cost.name }}</td><td>{{ cost.category }}</td><td>{{ cost.amount|currency }}</td><td class="table-actions"><a class="text-link" href="?edit_cost={{ cost.pk }}">Editar</a><form method="post">{% csrf_token %}<button class="text-button" type="submit" name="delete_cost" value="{{ cost.pk }}">Eliminar</button></form></td></tr>
+      {% empty %}<tr><td colspan="5" class="muted">No hay costos registrados.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+{% endblock %}

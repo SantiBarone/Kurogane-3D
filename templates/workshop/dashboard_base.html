@@ -1,0 +1,23 @@
+{% extends "workshop/base.html" %}
+{% block content %}
+  <div class="section-shell page-section dashboard-shell">
+    <div class="dashboard-heading">
+      <div>
+        <span class="eyebrow">Espacio privado</span>
+        <h1 class="page-title">{% block dashboard_title %}Panel del taller{% endblock %}</h1>
+      </div>
+      <form method="post" action="{% url 'dashboard_logout' %}">
+        {% csrf_token %}
+        <button class="button button-secondary button-compact" type="submit">Cerrar sesión</button>
+      </form>
+    </div>
+    <nav class="dashboard-nav glass-panel" aria-label="Secciones del panel">
+      <a href="{% url 'dashboard' %}">Resumen</a>
+      <a href="{% url 'quoter' %}">Cotizador</a>
+      <a href="{% url 'ledger' %}">Cuentas</a>
+      <a href="{% url 'publications' %}">Publicaciones</a>
+      <a href="{% url 'analytics' %}">Analítica</a>
+    </nav>
+    {% block dashboard_content %}{% endblock %}
+  </div>
+{% endblock %}

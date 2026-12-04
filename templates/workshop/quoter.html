@@ -1,0 +1,53 @@
+{% extends "workshop/dashboard_base.html" %}
+{% load money %}
+{% block title %}Cotizador | Kurogane 3D{% endblock %}
+{% block dashboard_title %}Cotizador 3D{% endblock %}
+{% block dashboard_content %}
+  <div class="content-grid">
+    <form method="post" class="form-card glass-panel">
+      {% csrf_token %}
+      <h2>Datos de impresión</h2>
+      {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="form-grid">
+        {% for field in form %}
+          <label class="field">
+            <span>{{ field.label }}</span>
+            {{ field }}
+            {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+          </label>
+        {% endfor %}
+      </div>
+      <button class="button button-primary" type="submit">Calcular y guardar</button>
+    </form>
+
+    <aside class="form-card glass-panel quote-aside">
+      <span class="eyebrow">Precio recomendado</span>
+      {% if quote_result %}
+        <strong class="quote-price">{{ quote_result.suggested_price|currency }}</strong>
+        <dl class="summary-list">
+          <div><dt>Costo de producción</dt><dd>{{ quote_result.total_cost|currency }}</dd></div>
+          <div><dt>Costo por lote</dt><dd>{{ quote_result.batch_total_cost|currency }}</dd></div>
+          <div><dt>Total por lote con IVA</dt><dd>{{ quote_result.batch_final_price|currency }}</dd></div>
+          <div><dt>Ganancia estimada por lote</dt><dd>{{ quote_result.batch_profit|currency }}</dd></div>
+        </dl>
+      {% else %}
+        <p class="muted">Completá los datos para calcular el precio sugerido y guardar la cotización.</p>
+      {% endif %}
+    </aside>
+  </div>
+  <section class="table-card glass-panel">
+    <div class="section-heading"><h2>Cotizaciones recientes</h2></div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Producto</th><th>Material</th><th>Costo</th><th>Precio sugerido</th><th>Fecha</th><th></th></tr></thead>
+        <tbody>
+          {% for quote in quotes %}
+            <tr><td>{{ quote.name }}</td><td>{{ quote.material }}</td><td>{{ quote.total_cost|currency }}</td><td>{{ quote.suggested_price|currency }}</td><td>{{ quote.created_at|date:"d/m/Y" }}</td><td class="table-actions"><form method="post">{% csrf_token %}<button class="text-link" type="submit" name="register_quote" value="{{ quote.pk }}">Registrar venta</button></form><form method="post">{% csrf_token %}<button class="text-button" type="submit" name="delete_quote" value="{{ quote.pk }}">Eliminar</button></form></td></tr>
+          {% empty %}
+            <tr><td colspan="6" class="muted">Todavía no hay cotizaciones guardadas.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

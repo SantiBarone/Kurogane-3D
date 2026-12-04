@@ -1,0 +1,38 @@
+{% extends "workshop/base.html" %}
+{% load money %}
+{% block title %}Mis pedidos | Kurogane 3D{% endblock %}
+{% block content %}
+  <section class="section-shell page-section">
+    <div class="section-heading">
+      <div><span class="eyebrow">Tu cuenta</span><h1 class="page-title">Mis pedidos</h1></div>
+    </div>
+    {% if orders %}
+      <div class="cart-items">
+        {% for order in orders %}
+          <article class="form-card glass-panel">
+            <div class="section-heading">
+              <h2>Pedido #{{ order.pk }}</h2>
+              <span class="eyebrow">{{ order.get_payment_status_display }}</span>
+            </div>
+            <p class="muted">{{ order.created_at|date:"d/m/Y H:i" }} · {{ order.delivery_method }}</p>
+            <ul>
+              {% for item in order.items.all %}
+                <li>{{ item.quantity }} × {{ item.title }} — {{ item.unit_price|currency }}</li>
+              {% endfor %}
+            </ul>
+            <p class="catalog-price">Total: {{ order.total|currency }}</p>
+            {% if order.payment_status == "pending" %}
+              {% for attempt in order.payment_attempts.all %}
+                {% if attempt.status == "pending" and attempt.checkout_url %}
+                  <a class="button button-secondary" href="{{ attempt.checkout_url }}">Continuar pago</a>
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state"><p>Todavía no tenés pedidos.</p><a class="button button-primary" href="{% url 'catalog' %}">Explorar catálogo</a></div>
+    {% endif %}
+  </section>
+{% endblock %}

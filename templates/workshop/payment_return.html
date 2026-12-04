@@ -1,0 +1,12 @@
+{% extends "workshop/base.html" %}
+{% block title %}Estado del pago | Kurogane 3D{% endblock %}
+{% block content %}
+  <section class="auth-shell section-shell">
+    <div class="form-card glass-panel reveal">
+      <span class="eyebrow">Pedido #{{ payment_attempt.order_id }}</span>
+      <h1>Estado del pago: {{ payment_attempt.get_status_display }}</h1>
+      <p class="muted">El estado se confirma de forma segura cuando recibimos la notificación del proveedor. Esta página de retorno no confirma el pago.</p>
+      <a class="button button-primary" href="{% url 'customer_orders' %}">Ver mis pedidos</a>
+    </div>
+  </section>
+{% endblock %}

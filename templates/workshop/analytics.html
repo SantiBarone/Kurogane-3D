@@ -1,0 +1,53 @@
+{% extends "workshop/dashboard_base.html" %}
+{% load money %}
+{% block title %}Analítica | Kurogane 3D{% endblock %}
+{% block dashboard_title %}Analítica del negocio{% endblock %}
+{% block dashboard_content %}
+  <div class="metric-grid">
+    <article class="metric-card glass-panel reveal"><span>Ingresos</span><strong>{{ revenue|currency }}</strong></article>
+    <article class="metric-card glass-panel reveal"><span>Costos totales</span><strong>{{ total_costs|currency }}</strong></article>
+    <article class="metric-card metric-highlight glass-panel reveal"><span>Ganancia neta</span><strong>{{ net_profit|currency }}</strong></article>
+    <article class="metric-card glass-panel reveal"><span>Venta promedio</span><strong>{{ average_sale|currency }}</strong></article>
+    <article class="metric-card glass-panel reveal"><span>Clientes registrados</span><strong>{{ customer_count }}</strong></article>
+    <article class="metric-card glass-panel reveal"><span>Pedidos pagados</span><strong>{{ paid_order_count }}</strong></article>
+    <article class="metric-card glass-panel reveal"><span>Ventas de tienda pagadas</span><strong>{{ paid_order_revenue|currency }}</strong></article>
+    <article class="metric-card glass-panel reveal"><span>Pagos pendientes</span><strong>{{ pending_order_count }}</strong></article>
+  </div>
+  <div class="content-grid">
+    <section class="table-card glass-panel">
+      <div class="section-heading"><h2>Ventas vs. costos · últimos 6 meses</h2></div>
+      <div class="chart-legend"><span><i class="legend-revenue"></i>Ingresos</span><span><i class="legend-cost"></i>Costos</span></div>
+      <div class="monthly-chart">
+        {% for month in monthly_comparison %}
+          <div class="month-bars">
+            <div class="bar-pair"><span class="chart-bar bar-revenue" style="height: {{ month.revenue_ratio }}%" title="Ingresos {{ month.revenue|currency }}"></span><span class="chart-bar bar-cost" style="height: {{ month.cost_ratio }}%" title="Costos {{ month.costs|currency }}"></span></div>
+            <span class="month-label">{{ month.label }}</span>
+          </div>
+        {% empty %}<p class="muted">No hay datos suficientes para mostrar el período.</p>{% endfor %}
+      </div>
+    </section>
+    <section class="table-card glass-panel">
+      <div class="section-heading"><h2>Costos por categoría</h2></div>
+      <div class="category-list">
+        {% for item in costs_by_category %}
+          <div class="category-row"><span>{{ item.category }}</span><strong>{{ item.total|currency }}</strong></div>
+        {% empty %}<p class="muted">Todavía no hay gastos registrados.</p>{% endfor %}
+      </div>
+      <p class="muted small-note">Incluye {{ production_costs|currency }} en costos de producción y {{ operating_costs|currency }} en gastos operativos.</p>
+    </section>
+    <section class="table-card glass-panel">
+      <div class="section-heading"><h2>Últimas ventas</h2></div>
+      <div class="table-scroll"><table><thead><tr><th>Fecha</th><th>Venta</th><th>Total</th></tr></thead><tbody>
+        {% for sale in sales %}<tr><td>{{ sale.date|date:"d/m/Y" }}</td><td>{{ sale.name }}</td><td>{{ sale.price|currency }}</td></tr>
+        {% empty %}<tr><td colspan="3" class="muted">Sin datos todavía.</td></tr>{% endfor %}
+      </tbody></table></div>
+    </section>
+  </div>
+  <section class="table-card glass-panel">
+    <div class="section-heading"><h2>Ventas con mayores ingresos</h2></div>
+    <div class="category-list">
+      {% for sale in top_sales %}<div class="category-row"><span>{{ sale.name }}</span><strong>{{ sale.total|currency }}</strong></div>
+      {% empty %}<p class="muted">Todavía no hay ventas registradas.</p>{% endfor %}
+    </div>
+  </section>
+{% endblock %}

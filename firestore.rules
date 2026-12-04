@@ -1,0 +1,204 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidDateString(val) {
+      return val is string && val.size() == 10 && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidMoney(val) {
+      return val is number && val >= 0 && val <= 100000000;
+    }
+
+    function isValidPercent(val, maxVal) {
+      return val is number && val >= 0 && val <= maxVal;
+    }
+
+    function isValidSale(data, userId) {
+      return data.keys().hasAll(['userId', 'name', 'date', 'price', 'productionCost', 'notes', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'name', 'date', 'price', 'ivaRate', 'ivaAmount', 'productionCost', 'notes', 'createdAt', 'updatedAt'])
+        && data.userId is string && data.userId.size() <= 128 && data.userId == userId && data.userId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 140
+        && isValidDateString(data.date)
+        && isValidMoney(data.price)
+        && (!('ivaRate' in data) || isValidPercent(data.ivaRate, 100))
+        && (!('ivaAmount' in data) || isValidMoney(data.ivaAmount))
+        && isValidMoney(data.productionCost)
+        && data.notes is string && data.notes.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCost(data, userId) {
+      return data.keys().hasAll(['userId', 'name', 'date', 'amount', 'category', 'notes', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'name', 'date', 'amount', 'category', 'notes', 'createdAt', 'updatedAt'])
+        && data.userId is string && data.userId.size() <= 128 && data.userId == userId && data.userId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 140
+        && isValidDateString(data.date)
+        && isValidMoney(data.amount)
+        && data.category is string && data.category.size() <= 40
+        && data.category in ['Filamento', 'Electricidad', 'Repuestos', 'Insumos', 'Otros']
+        && data.notes is string && data.notes.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuote(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'name', 'material', 'weightGrams', 'filamentPricePerKg',
+          'wastePercent', 'printMinutes', 'machineRatePerHour', 'extraCost',
+          'failurePercent', 'marginPercent', 'totalCost', 'suggestedPrice', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'name', 'material', 'weightGrams', 'filamentPricePerKg',
+          'wastePercent', 'printMinutes', 'machineRatePerHour', 'extraCost',
+          'failurePercent', 'marginPercent', 'ivaPercent', 'commissionPercent',
+          'quantity', 'totalCost', 'suggestedPrice', 'createdAt'
+        ])
+        && data.userId is string && data.userId.size() <= 128 && data.userId == userId && data.userId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 140
+        && data.material is string && data.material.size() >= 1 && data.material.size() <= 40
+        && isValidMoney(data.weightGrams)
+        && isValidMoney(data.filamentPricePerKg)
+        && isValidPercent(data.wastePercent, 500)
+        && data.printMinutes is number && data.printMinutes >= 0 && data.printMinutes <= 100000
+        && isValidMoney(data.machineRatePerHour)
+        && isValidMoney(data.extraCost)
+        && isValidPercent(data.failurePercent, 500)
+        && isValidPercent(data.marginPercent, 5000)
+        && (!('ivaPercent' in data) || isValidPercent(data.ivaPercent, 100))
+        && (!('commissionPercent' in data) || isValidPercent(data.commissionPercent, 100))
+        && (!('quantity' in data) || (data.quantity is number && data.quantity >= 1 && data.quantity <= 100000))
+        && isValidMoney(data.totalCost)
+        && isValidMoney(data.suggestedPrice)
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId}/sales/{saleId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(saleId);
+      allow list: if isOwner(userId) && isValidId(userId) && resource.data.userId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(saleId)
+        && isValidSale(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(saleId)
+        && isValidSale(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'date', 'price', 'ivaRate', 'ivaAmount', 'productionCost', 'notes', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(saleId);
+    }
+
+    match /users/{userId}/costs/{costId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(costId);
+      allow list: if isOwner(userId) && isValidId(userId) && resource.data.userId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(costId)
+        && isValidCost(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(costId)
+        && isValidCost(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'date', 'amount', 'category', 'notes', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(costId);
+    }
+
+    match /users/{userId}/quotes/{quoteId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(quoteId);
+      allow list: if isOwner(userId) && isValidId(userId) && resource.data.userId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(quoteId)
+        && isValidQuote(incoming(), userId)
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(quoteId);
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'userId', 'title', 'description', 'category', 'material', 'price',
+          'productionCost', 'weightGrams', 'printMinutes', 'leadTime',
+          'availability', 'colors', 'imageUrl', 'badge', 'published',
+          'featured', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'title', 'description', 'category', 'material', 'price',
+          'productionCost', 'weightGrams', 'printMinutes', 'leadTime',
+          'availability', 'colors', 'imageUrl', 'badge', 'published',
+          'featured', 'createdAt', 'updatedAt'
+        ])
+        && data.userId is string && data.userId.size() <= 128 && data.userId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.description is string && data.description.size() <= 600
+        && data.category in ['Decoración', 'Gaming & Setup', 'Accesorios', 'Repuestos', 'Figuras', 'Personalizado']
+        && data.material is string && data.material.size() >= 1 && data.material.size() <= 40
+        && isValidMoney(data.price)
+        && isValidMoney(data.productionCost)
+        && isValidMoney(data.weightGrams)
+        && data.printMinutes is number && data.printMinutes >= 0 && data.printMinutes <= 100000
+        && data.leadTime is string && data.leadTime.size() <= 60
+        && data.availability in ['En stock', 'A pedido', 'Edición limitada']
+        && data.colors is list && data.colors.size() <= 8
+        && data.imageUrl is string && data.imageUrl.size() <= 450000
+        && data.badge is string && data.badge.size() <= 32
+        && data.published is bool
+        && data.featured is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /products/{productId} {
+      allow get, list: if resource.data.published == true || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(productId)
+        && existing().userId == request.auth.uid
+        && isValidProduct(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isSignedIn()
+        && isValidId(productId)
+        && existing().userId == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "entities": {
+    "Sale": {
+      "title": "Sale",
+      "description": "Manual sale entry with name, date, price, optional IVA breakdown, and production cost.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "price": {
+          "type": "number"
+        },
+        "ivaRate": {
+          "type": "number"
+        },
+        "ivaAmount": {
+          "type": "number"
+        },
+        "productionCost": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "date",
+        "price",
+        "productionCost",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Cost": {
+      "title": "Cost",
+      "description": "Operational or material expense entry.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Filamento", "Electricidad", "Repuestos", "Insumos", "Otros"],
+          "maxLength": 40
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "date",
+        "amount",
+        "category",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Quote": {
+      "title": "Quote",
+      "description": "Saved 3D printing product cost and price quote with optional IVA, commission, and quantity.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "material": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "weightGrams": {
+          "type": "number"
+        },
+        "filamentPricePerKg": {
+          "type": "number"
+        },
+        "wastePercent": {
+          "type": "number"
+        },
+        "printMinutes": {
+          "type": "number"
+        },
+        "machineRatePerHour": {
+          "type": "number"
+        },
+        "extraCost": {
+          "type": "number"
+        },
+        "failurePercent": {
+          "type": "number"
+        },
+        "marginPercent": {
+          "type": "number"
+        },
+        "ivaPercent": {
+          "type": "number"
+        },
+        "commissionPercent": {
+          "type": "number"
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "totalCost": {
+          "type": "number"
+        },
+        "suggestedPrice": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "material",
+        "weightGrams",
+        "filamentPricePerKg",
+        "wastePercent",
+        "printMinutes",
+        "machineRatePerHour",
+        "extraCost",
+        "failurePercent",
+        "marginPercent",
+        "totalCost",
+        "suggestedPrice",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/sales/{saleId}": {
+      "schema": { "$ref": "#/entities/Sale" },
+      "description": "User-owned sales ledger entries."
+    },
+    "/users/{userId}/costs/{costId}": {
+      "schema": { "$ref": "#/entities/Cost" },
+      "description": "User-owned operational/filament cost entries."
+    },
+    "/users/{userId}/quotes/{quoteId}": {
+      "schema": { "$ref": "#/entities/Quote" },
+      "description": "User-owned saved 3D print product quotes."
+    },
+    "/products/{productId}": {
+      "description": "E-commerce product publications created from the Kurogane 3D dashboard."
+    }
+  }
+}

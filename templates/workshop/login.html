@@ -1,0 +1,22 @@
+{% extends "workshop/base.html" %}
+{% block title %}Acceso privado | Kurogane 3D{% endblock %}
+{% block content %}
+  <section class="auth-shell section-shell">
+    <form method="post" class="form-card glass-panel reveal">
+      {% csrf_token %}
+      <span class="eyebrow">Área privada del taller</span>
+      <h1>Iniciar sesión</h1>
+      <p class="muted">Ingresá con una cuenta autorizada para continuar.</p>
+      {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+        <label class="field">
+          <span>{{ field.label }}</span>
+          {{ field }}
+          {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        </label>
+      {% endfor %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <button class="button button-primary button-wide" type="submit">Entrar al panel</button>
+    </form>
+  </section>
+{% endblock %}
